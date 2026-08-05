@@ -1,17 +1,35 @@
 import axios from "axios";
 
-const authApiInstance=axios.create({
- baseURL:"http://localhost:3000/api",
- withCredentials:true
-})
+const authApiInstance = axios.create({
+  baseURL: "/api",
+  withCredentials: true,
+});
 
-export async function register({email,contact,password,fullname}){
-    
-const response =await authApiInstance.post("/register",{
+export async function register({
+  email,
+  contact,
+  password,
+  fullname,
+  isSeller,
+   }) {
+  const response = await authApiInstance.post("/register", {
     email,
     password,
     contact,
     fullname,
-    isSeller
-})
-    }
+    isSeller,
+  });
+
+  return response.data;
+}
+export async function login({ email, password }) {
+  /**
+   * http://localhost:5000/api/login
+   */
+  const response = await authApiInstance.post("/login", {
+    email,
+    password,
+  });
+  
+  return response.data;
+}
