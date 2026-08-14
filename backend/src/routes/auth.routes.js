@@ -10,11 +10,13 @@ const routes = Router();
 routes.post("/register", validationRegisterUser,register);
 routes.post("/login",validationLoginUser,login);
 
-routes.get("/google", passport.authenticate("google",
+routes.get("/google", 
+       passport.authenticate("google",
      { scope: ["profile", "email"] }));
 
-routes.get("/google/callback", passport.authenticate("google",{session:false}),
-  googleAuthCallback,
+routes.get("/google/callback", 
+       passport.authenticate("google",{session:false,failedRedirect: "http://localhost:5173/login"}),
+        googleAuthCallback,
 )
 
 export default routes;
