@@ -19,4 +19,6 @@ routes.get("/google/callback",
         googleAuthCallback,
 )
 
+routes.get('/me', authenticationUser, getMe);
+
 export default routes;
