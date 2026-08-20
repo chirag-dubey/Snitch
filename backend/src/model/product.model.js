@@ -16,22 +16,23 @@ const productSchema = new mongoose.Schema({
   },
   price: {
     amount: {
-        type: string,
+        type: String,
         required: true
     },
    currency: {
-        type: string,
+        type: String,
         eum: ["USD", "EUR", "GBP"],
     }
   
   },
-  image: {
+  images: [
+  {
     url: {
-        type: String,
-        required: true
-    },
-    
-  },
+      type: String,
+      required: true
+    }
+  }
+],
   
 },{
   timestamps: true

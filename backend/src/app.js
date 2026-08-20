@@ -3,14 +3,17 @@ import morgan from 'morgan';
 import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
+import productRoutes from './routes/product.routes.js';
 import cors from "cors"
 import passport from 'passport';
+import cookieParser from "cookie-parser";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 
 dotenv.config();
 
 const app = express();
+app.use(cookieParser());
 
 app.use(passport.initialize());
 
@@ -49,4 +52,5 @@ export const startServer = async () => {
 };
 
 app.use("/api",authRoutes)
+app.use("/api/product", productRoutes)
 export default app;

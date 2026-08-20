@@ -1,10 +1,13 @@
 import userModel from "../model/user.model.js";
+import jwt from "jsonwebtoken";
+
+
 
 async function sendTokenResponse(user, res, message) {
 
     const token = jwt.sign({
         id: user._id,
-    }, config.JWT_SECRET, {
+    }, process.env.JWT_SECRET, {
         expiresIn: "7d"
     })
 
@@ -93,11 +96,7 @@ export const login = async (req, res) => {
         }
 
         // Send response
-        return res.status(200).json({
-            success: true,
-            message: "User logged in successfully.",
-            user
-        });
+    return sendTokenResponse(user, res, "User logged in successfully.");
 
     } catch (error) {
         console.error(error);
@@ -108,30 +107,56 @@ export const login = async (req, res) => {
         });
     }
 }
-export const googleAuthCallback = (req, res) => {
-    const {id,displayName,emails,photos} = req.user;
-    const email=emails[0].value;
-    const profilePic=photos[0].value;
-    
+export const googleAuthCallback = async (req, res) => {
+    const { id, displayName, emails, photos } = req.user;
+
+    const email = emails[0].value;
+    const profilePic = photos[0].value;
+
     let user = await userModel.findOne({ email });
-    
-    if(!user){
+
+    if (!user) {
         user = await userModel.create({
             email,
             fullname: displayName,
             googleId: id,
         });
     }
-    const token =jwt.sign({
-        id:user._id,
-    },
-    config.JWT_SECRET,
-    {
-        expiresIn: "7d"
-    }
-    
-)
-res.cookie("token",token);
 
-res.redirect("http://localhost:5173/hh");
+    const token = jwt.sign(
+        {
+            id: user._id
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: "7d"
+        }
+    );
+
+    res.cookie("token", token);
+
+    res.redirect("http://localhost:5173/login");
+};
+export const getMe = async (req, res) => {
+    const user = req.user;
+
+    res.status(200).json({
+        message: "User fetched successfully",
+        success: true,
+        user: {
+            id: user._id,
+            email: user.email,
+            contact: user.contact,
+            fullname: user.fullname,
+            role: user.role
+        }
+    });
+};
+
+export const logout = async (req, res) => {
+    res.clearCookie("token");
+    res.status(200).json({
+        message: "User logged out successfully",
+        success: true
+    });
 };

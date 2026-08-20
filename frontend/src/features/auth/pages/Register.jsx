@@ -9,6 +9,7 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [formData, setFormData] = useState({
     fullname: '',
     email: '',
@@ -31,24 +32,29 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await handleRegister({
-        email:formData.email,
-        password:formData.password,
-        contact:formData.phone,
-        fullname:formData.fullname,
-        isSeller:formData.isSeller
-    });
-    navigate("/");
-    setIsSubmitting(false);
-    
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setIsSubmitting(true);
+    setErrorMsg('');
+    try {
+      await handleRegister({
+        email: formData.email,
+        password: formData.password,
+        contact: formData.phone,
+        fullname: formData.fullname,
+        isSeller: formData.isSeller
+      });
       setIsSuccess(true);
       setTimeout(() => {
-        setIsSuccess(false);
-        // Registration logic
-      }, 1500);
-    }, 1500);
+        navigate(formData.isSeller ? '/seller/dashboard' : '/');
+      }, 1000);
+    } catch (err) {
+      console.error('Registration failed:', err);
+      const msg = err?.response?.data?.message
+        || err?.response?.data?.errors?.[0]?.msg
+        || 'Registration failed. Please check your details.';
+      setErrorMsg(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -157,21 +163,22 @@ const Register = () => {
                 </button>
               </div>
 
-              {/* Elegant Checkbox */}
-              <div className="flex items-center mb-6 group cursor-pointer" onClick={() => document.getElementById('isSeller').click()}>
-                <div className="relative flex items-center">
-                  <input 
-                    className="peer h-5 w-5 opacity-0 absolute cursor-pointer" 
-                    id="isSeller" 
-                    type="checkbox"
-                    checked={formData.isSeller}
-                    onChange={handleChange}
-                  />
-                  <div className="h-5 w-5 border border-outline-variant bg-transparent peer-checked:bg-primary peer-checked:border-primary transition-all duration-300 rounded-sm flex items-center justify-center">
-                    <span className="material-symbols-outlined text-background text-[14px] scale-0 peer-checked:scale-100 transition-transform" style={{ fontVariationSettings: "'wght' 700" }}>check</span>
-                  </div>
+              {/* Seller Checkbox */}
+              <div className="flex items-center mb-6 gap-4 cursor-pointer" onClick={() => setFormData(prev => ({ ...prev, isSeller: !prev.isSeller }))}>
+                <div
+                  className={`h-5 w-5 flex-shrink-0 rounded-sm border flex items-center justify-center transition-all duration-300 ${
+                    formData.isSeller
+                      ? 'bg-[#D4AF37] border-[#D4AF37]'
+                      : 'bg-transparent border-zinc-600 hover:border-zinc-400'
+                  }`}
+                >
+                  {formData.isSeller && (
+                    <span className="material-symbols-outlined text-black text-[14px]" style={{ fontVariationSettings: "'wght' 700" }}>check</span>
+                  )}
                 </div>
-                <label className="ml-4 font-body-md text-on-surface-variant cursor-pointer group-hover:text-white transition-colors" htmlFor="isSeller">I’m joining as a seller or partner</label>
+                <span className="font-body-md text-zinc-400 hover:text-white transition-colors text-sm select-none">
+                  I'm joining as a seller or partner
+                </span>
               </div>
 
               {/* Continue with Google */}
@@ -192,6 +199,14 @@ const Register = () => {
                 </a>
               </div>
 
+              {/* Error Message */}
+              {errorMsg && (
+                <div className="mb-4 flex items-start gap-3 rounded-sm border border-red-500/30 bg-red-500/10 px-4 py-3">
+                  <span className="material-symbols-outlined text-red-400 text-[18px] mt-0.5 flex-shrink-0">error</span>
+                  <p className="text-xs text-red-300 leading-5">{errorMsg}</p>
+                </div>
+              )}
+
               {/* Action Button */}
               <button 
                 className={`btn-shimmer w-full py-4 rounded-sm font-button-text tracking-[0.2em] uppercase transition-all shadow-lg shadow-primary/10
@@ -200,7 +215,7 @@ const Register = () => {
                 disabled={isSubmitting || isSuccess}
                 style={{ opacity: isSubmitting ? 0.7 : 1 }}
               >
-                {isSubmitting ? 'PROCESSING...' : isSuccess ? 'WELCOME IN' : 'ENTER THE HOUSE'}
+                {isSubmitting ? 'PROCESSING...' : isSuccess ? 'WELCOME IN ✓' : 'ENTER THE HOUSE'}
               </button>
 
               {/* Login Link */}

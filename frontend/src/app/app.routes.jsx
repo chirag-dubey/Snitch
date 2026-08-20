@@ -3,12 +3,14 @@ import Register from "../features/auth/pages/Register";
 import Login from "../features/auth/pages/login";
 import CreateProduct from "../features/pages/createProduct";
 import SellerDashboard from "../features/pages/SellerDashboard";
-import home from "../features/pages/home";
+import ProductDetail from "../features/pages/productDetail";
+import Home from "../features/pages/home";
+import Protected from "../features/auth/components/protected";
 
 export const routes = createBrowserRouter([
   {
     path: "/",
-    element: <home />,
+    element: <Home />,
   },
   
   {
@@ -24,12 +26,16 @@ export const routes = createBrowserRouter([
     element: <Login />,
   },
   {
+    path:"/product/:productId",
+    element:<ProductDetail />
+  },
+  {
     path: "/seller",
     children: [
       { 
         path:"/seller/create-product",
-        element:<protected><CreateProduct /></protected>
-      },{
+        element:<Protected><CreateProduct /></Protected>
+      }, {
         path:"/seller/dashboard",       
          element:<SellerDashboard />
       }

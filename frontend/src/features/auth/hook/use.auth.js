@@ -1,5 +1,5 @@
 import { setError, setLoading, setUser } from "../statte/auth.slice";
-import { register } from "../service/auth.api";
+import { register, login, getMe } from "../service/auth.api";
 import { useDispatch } from "react-redux";
 
 export const useAuth = () => {
@@ -19,25 +19,36 @@ export const useAuth = () => {
             fullname,
             isSeller
         });
+        dispatch(setUser(data.user));
+        return data;
+    }
 
-        dispatch(setUser(data.user));
-    }
-    async function handleLogin({email,password}){
-        const data = await login({email,password});
-        dispatch(setUser(data.user));
-    }
-   async function handleGetMe(){
+    async function handleLogin({ email, password }) {
     try {
-        dispatch(setLoading(true));
-        const data = await getMe();
-        dispatch(setUser(data.user));
-    } catch (error) {
-        dispatch(setError(error));
-    } finally {
-        dispatch(setLoading(false));
-    }
-   }
-    
+        const data = await login({ email, password });
 
-    return { handleRegister,handleLogin,handleGetMe };
+        if (data.success) {
+            dispatch(setUser(data.user));
+        }
+
+        return data;
+
+    } catch (error) {
+        dispatch(setError(error?.message || "Login failed"));
+        throw error;
+    }
+}
+    async function handleGetMe() {
+        try {
+            dispatch(setLoading(true));
+            const data = await getMe();
+            dispatch(setUser(data.user));
+        } catch (error) {
+            dispatch(setError(error?.message || "Session expired"));
+        } finally {
+            dispatch(setLoading(false));
+        }
+    }
+
+    return { handleRegister, handleLogin, handleGetMe };
 };

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import backgroundImageUrl from '../../../assets/old_money_palace.png';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from "../hook/use.auth";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { handleLogin } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -25,19 +27,30 @@ const Login = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Mock login logic
+  e.preventDefault();
+  setIsSubmitting(true);
+
+  try {
+    await handleLogin({
+      email: formData.email,
+      password: formData.password
+    });
+
+    setIsSubmitting(false);
+    setIsSuccess(true);
+
     setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      setTimeout(() => {
-        setIsSuccess(false);
-        navigate("/");
-      }, 1000);
+      setIsSuccess(false);
+      navigate("/");
     }, 1000);
-  };
+
+  } catch (error) {
+    setIsSubmitting(false);
+    setIsSuccess(false);
+
+    console.log(error);
+  }
+};
 
   return (
     <div className="min-h-screen relative flex justify-end selection:bg-primary/30 text-on-surface overflow-hidden bg-black">

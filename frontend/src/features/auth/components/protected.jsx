@@ -1,8 +1,8 @@
 import React from 'react'
 import {useSelector} from "react-redux";
-import {navigate} from "react-router-dom";
+import {Navigate} from "react-router-dom";
 
-const protected = ({children ,role="buyer"}) => {
+const Protected = ({children ,role="buyer"}) => {
   //const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
   const loading = useSelector((state) => state.auth.loading);
@@ -11,10 +11,10 @@ const protected = ({children ,role="buyer"}) => {
     return <div>Loading...</div>
   }
   if(!user) {
-    return navigate("/login");
+    return <Navigate to="/login" replace />;
   }
   if(user.role !== role){
-    return navigate("/");
+    return <Navigate to="/" replace />;
   }
   return (
     
@@ -23,4 +23,4 @@ const protected = ({children ,role="buyer"}) => {
   )
 }
 
-export default protected
+export default Protected
