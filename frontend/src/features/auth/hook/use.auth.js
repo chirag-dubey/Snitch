@@ -1,6 +1,6 @@
 import { setError, setLoading, setUser } from "../statte/auth.slice";
-import { register, login, getMe } from "../service/auth.api";
 import { useDispatch } from "react-redux";
+import { register, login, getMe, logout } from "../service/auth.api";
 
 export const useAuth = () => {
     const dispatch = useDispatch();
@@ -19,7 +19,7 @@ export const useAuth = () => {
             fullname,
             isSeller
         });
-        dispatch(setUser(data.user));
+       
         return data;
     }
 
@@ -44,11 +44,16 @@ export const useAuth = () => {
             const data = await getMe();
             dispatch(setUser(data.user));
         } catch (error) {
+            dispatch(setUser(null));
             dispatch(setError(error?.message || "Session expired"));
-        } finally {
+        }finally {
             dispatch(setLoading(false));
         }
     }
+    async function handleLogout() {
+    await logout();
+    dispatch(setUser(null));
+}
 
-    return { handleRegister, handleLogin, handleGetMe };
+    return { handleRegister, handleLogin, handleGetMe ,handleLogout};
 };

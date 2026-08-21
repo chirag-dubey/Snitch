@@ -113,15 +113,23 @@ export const googleAuthCallback = async (req, res) => {
     const email = emails[0].value;
     const profilePic = photos[0].value;
 
-    let user = await userModel.findOne({ email });
+    let user = await userModel.findOne({ googleId: id });
 
-    if (!user) {
+if (!user) {
+    user = await userModel.findOne({ email });
+
+    if (user) {
+        user.googleId = id;
+        await user.save();
+    } else {
         user = await userModel.create({
             email,
             fullname: displayName,
             googleId: id,
+            role: "buyer",
         });
     }
+}
 
     const token = jwt.sign(
         {
@@ -135,7 +143,7 @@ export const googleAuthCallback = async (req, res) => {
 
     res.cookie("token", token);
 
-    res.redirect("http://localhost:5173/login");
+    res.redirect("http://localhost:5173/");
 };
 export const getMe = async (req, res) => {
     const user = req.user;

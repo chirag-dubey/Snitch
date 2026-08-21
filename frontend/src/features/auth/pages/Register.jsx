@@ -44,7 +44,7 @@ const Register = () => {
       });
       setIsSuccess(true);
       setTimeout(() => {
-        navigate(formData.isSeller ? '/seller/dashboard' : '/');
+        navigate('/login');
       }, 1000);
     } catch (err) {
       console.error('Registration failed:', err);

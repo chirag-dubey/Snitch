@@ -14,7 +14,7 @@ const router = express.Router();
  * GET /api/product/
  * description: Get all products (public)
  */
-router.get("/", authenticationUser,getAllProducts);
+router.get("/",getAllProducts);
 
 
 

@@ -133,7 +133,7 @@ const Login = () => {
               {/* Continue with Google */}
               <div className="mb-6">
                 <a
-                  href="/api/google"
+                 href="http://localhost:3000/api/google"
                   className="group flex w-full items-center justify-center gap-3 rounded-[14px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white transition hover:border-white/20 hover:bg-white/10"
                 >
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white">

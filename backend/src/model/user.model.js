@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs"
 const userSchema = new mongoose.Schema({
     email:{type:String,required:true,unique:true},
-    contact:{type:String,required:true},
+    contact:{type:String},
     password:{type:String,
         required:function(){
             return !this.googleId;
