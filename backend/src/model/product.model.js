@@ -21,9 +21,8 @@ const productSchema = new mongoose.Schema({
     },
    currency: {
         type: String,
-        eum: ["USD", "EUR", "GBP"],
+       enum: ["USD", "EUR", "GBP", "INR"],
     }
-  
   },
   images: [
   {
@@ -33,6 +32,35 @@ const productSchema = new mongoose.Schema({
     }
   }
 ],
+variant: [
+  {
+   images: [
+    {
+      url: {
+        type: String,
+        required: true
+      }
+    }
+  ],
+  stock: {
+    type: Number,
+    default: 0
+  },
+  attributes: {
+    type: Map,
+    of: String
+   },
+   price: {
+    amount: {
+        type: String,
+        required: true
+    },
+   currency: {
+        type: String,
+        eum: ["USD", "EUR", "GBP"],
+    } 
+   },
+  }]
   
 },{
   timestamps: true

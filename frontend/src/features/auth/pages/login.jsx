@@ -31,23 +31,29 @@ const Login = () => {
   setIsSubmitting(true);
 
   try {
-    await handleLogin({
+    const data = await handleLogin({
       email: formData.email,
       password: formData.password
     });
+
+console.log("LOGIN DATA:", data);
+console.log("USER:", data.user);
 
     setIsSubmitting(false);
     setIsSuccess(true);
 
     setTimeout(() => {
-      setIsSuccess(false);
-      navigate("/");
-    }, 1000);
+  setIsSuccess(false);
 
+  if (data.user?.role === "seller") {
+  navigate("/seller/dashboard");
+} else {
+  navigate("/");
+}
+}, 1000);
   } catch (error) {
     setIsSubmitting(false);
     setIsSuccess(false);
-
     console.log(error);
   }
 };

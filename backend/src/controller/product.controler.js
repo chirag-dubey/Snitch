@@ -91,3 +91,63 @@ export const getProductById = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 }
+export const createProductVariant = async (req, res) => {
+  try {
+    const { productId } = req.params;
+
+    const product = await productModel.findOne({
+      _id: productId,
+      seller: req.user._id
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found or you are not the owner",
+        success: false
+      });
+    }
+
+    const images = await Promise.all(
+      (req.files || []).map(async (file) => {
+        const image = await uploadFile({
+          buffer: file.buffer,
+          fileName: file.originalname,
+        });
+
+        return { url: image.url };
+      })
+    );
+
+    const price = {
+      amount: req.body.priceAmount,
+      currency: req.body.currency || "INR"
+    };
+
+    const stock = Number(req.body.stock || 0);
+
+    const attributes = JSON.parse(req.body.attributes || "{}");
+
+    product.variant.push({
+      images,
+      stock,
+      attributes,
+      price
+    });
+
+    await product.save();
+
+    return res.status(201).json({
+      success: true,
+      message: "Variant created successfully",
+      product
+    });
+
+  } catch (error) {
+    console.error("Create variant error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};

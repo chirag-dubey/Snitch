@@ -30,7 +30,7 @@ const SellerDashboard = () => {
     { id: 4, title: 'Gilded Chain Necklace', price: '120.00', status: 'Out of Stock', images: ['https://images.unsplash.com/photo-1599643478524-fb66f70d00ea?w=800&q=80'] },
   ];
   
-  const displayProducts = sellerProducts && sellerProducts.length > 0 ? sellerProducts : mockProducts;
+ const displayProducts = sellerProducts || [];
 
   return (
     <div className="relative bg-black text-zinc-100 antialiased min-h-screen selection:bg-[#D4AF37]/30 font-sans overflow-x-hidden">
@@ -75,8 +75,12 @@ const SellerDashboard = () => {
           ) : displayProducts && displayProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8">
               {displayProducts.map((product, index) => (
-                <div key={product.id || index} className="group relative rounded-sm border border-zinc-800 bg-zinc-900/30 overflow-hidden hover:border-[#D4AF37]/40 transition-all duration-500 hover:shadow-[0_0_30px_rgba(212,175,55,0.1)]">
-                  <div className="aspect-[3/4] w-full bg-zinc-900 relative overflow-hidden">
+           <div
+  key={product.id || index}
+  onClick={() => navigate(`/seller/product/${product.id}`)}
+  className="group relative rounded-sm border border-zinc-800 bg-zinc-900/30 overflow-hidden hover:border-[#D4AF37]/40 transition-all duration-500 hover:shadow-[0_0_30px_rgba(212,175,55,0.1)] cursor-pointer"
+> 
+                <div className="aspect-[3/4] w-full bg-zinc-900 relative overflow-hidden">
                     {product.images && product.images[0] ? (
                       <img src={product.images[0]} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
                     ) : (
@@ -105,17 +109,33 @@ const SellerDashboard = () => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-black/50 border border-zinc-800 flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(212,175,55,0.1)]">
-                <span className="material-symbols-outlined text-[#D4AF37]/70 text-3xl font-light">inventory_2</span>
-              </div>
-              <span className="font-serif italic text-lg text-zinc-300 tracking-wide mb-2">No masterpieces yet</span>
-              <span className="font-sans font-light text-xs text-zinc-600 uppercase tracking-wider mb-8">Your atelier awaits its first creation</span>
-              <button onClick={() => navigate('/seller/create-product')} className="border border-[#D4AF37]/50 text-[#D4AF37] font-medium text-xs tracking-wider uppercase hover:bg-[#D4AF37] hover:text-black transition-all duration-500 px-6 py-3 rounded-sm active:scale-95 shadow-[0_0_10px_rgba(212,175,55,0.1)] hover:shadow-[0_0_20px_rgba(212,175,55,0.4)]">
-                Begin Creating
-              </button>
-            </div>
-          )}
+  <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
+    <div className="w-16 h-16 rounded-full bg-black/50 border border-zinc-800 flex items-center justify-center mb-6">
+      <span className="material-symbols-outlined text-[#D4AF37]/70 text-3xl">
+        inventory_2
+      </span>
+    </div>
+
+    <span className="font-serif italic text-lg text-zinc-300 mb-2">
+      No products yet
+    </span>
+
+    <span className="text-xs text-zinc-600 uppercase tracking-wider mb-8">
+      Start building your collection
+    </span>
+
+    <button
+      onClick={() => navigate('/seller/create-product')}
+      className="bg-[#D4AF37] text-black font-medium text-xs tracking-wider uppercase px-7 py-3 rounded-sm hover:bg-white transition-all duration-300 flex items-center gap-2"
+    >
+      <span className="material-symbols-outlined text-[18px]">
+        add
+      </span>
+      Create Product
+    </button>
+  </div>
+)}
+          
         </section>
       </main>
       

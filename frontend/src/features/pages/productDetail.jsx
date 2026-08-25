@@ -27,10 +27,10 @@ const ProductDetail = () => {
   }, [productId]);
 
   const images = product?.images?.length > 0
-    ? product.images
-    : product?.image?.url
-      ? [product.image.url]
-      : [];
+  ? product.images.map((img) => img.url || img)
+  : product?.image?.url
+    ? [product.image.url]
+    : [];
 
   return (
     <div className="relative bg-black text-zinc-100 antialiased min-h-screen selection:bg-[#D4AF37]/30 font-sans overflow-x-hidden">
@@ -99,7 +99,7 @@ const ProductDetail = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 animate-[fadeIn_0.6s_ease-out]">
             {/* Image Panel */}
             <div className="flex flex-col gap-4">
-              <div className="relative aspect-[3/4] w-full bg-zinc-900 overflow-hidden rounded-sm border border-zinc-800 group">
+             <div className="relative h-[75vh] max-h-[600px] w-full bg-zinc-900 overflow-hidden border border-zinc-800 group rounded-2xl">
                 {images.length > 0 ? (
                   <img
                     src={images[selectedImage]}
@@ -119,22 +119,30 @@ const ProductDetail = () => {
                 )}
               </div>
 
-              {/* Thumbnail strip (if multiple images) */}
-              {images.length > 1 && (
-                <div className="flex gap-3">
-                  {images.map((img, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setSelectedImage(i)}
-                      className={`w-16 h-20 overflow-hidden rounded-sm border transition-all duration-300 flex-shrink-0 ${selectedImage === i ? 'border-[#D4AF37]' : 'border-zinc-800 hover:border-zinc-600'}`}
-                    >
-                      <img src={img} alt={`view-${i}`} className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
+             {/* Thumbnail strip (if multiple images) */}
+ {images.length > 1 && (
+  <div className="flex gap-3">
+    {images.map((img, i) => (
+      <button
+        key={i}
+        onMouseEnter={() => setSelectedImage(i)}
+        onClick={() => setSelectedImage(i)}
+        className={`w-14 h-16 overflow-hidden rounded-sm border transition-all duration-300 flex-shrink-0 ${
+          selectedImage === i
+            ? 'border-[#D4AF37]'
+            : 'border-zinc-800 hover:border-zinc-600'
+        }`}
+      >
+        <img
+          src={img}
+          alt={`view-${i}`}
+          className="w-full h-full object-cover"
+        />
+      </button>
+    ))}
+  </div>
+)}
+</div>
             {/* Info Panel */}
             <div className="flex flex-col justify-start pt-4 lg:pt-8 gap-8">
               {/* Title & Price */}

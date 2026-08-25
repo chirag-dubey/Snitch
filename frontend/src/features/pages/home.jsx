@@ -18,27 +18,38 @@ const Home = () => {
   const navigate = useNavigate();
 
   // Get products and logged-in user from Redux
-  const products = useSelector((state) => state.product.products) || [];
   const user = useSelector((state) => state.auth.user);
+ const products = useSelector((state) =>
+  user?.role === "seller"
+    ? state.product.sellerProducts
+    : state.product.products
+) || [];
 
   // Function that calls your backend GET /api/product API
-  const { handleGetAllProducts } = useProduct();
+ const {
+  handleGetAllProducts,
+  handleGetSellerProducts
+} = useProduct();
 
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
+ useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      if (user?.role === "seller") {
+        await handleGetSellerProducts();
+      } else {
         await handleGetAllProducts();
-      } catch (error) {
-        console.error('Failed to fetch products:', error);
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-    fetchProducts();
-  }, [handleGetAllProducts]);
+  fetchProducts();
+}, [user?.role, handleGetAllProducts, handleGetSellerProducts]);
 
   // Convert backend product data into the format our UI needs
   const displayProducts = products.map(normalizeProduct);

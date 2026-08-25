@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { authenticationUser,authenticationSeller } from "../middleware/auth.middleware.js";
-import { getSellerProducts, getAllProducts, getProductById,createProduct } from '../controller/product.controler.js';
+import { getSellerProducts, getAllProducts, getProductById,createProduct ,createProductVariant} from '../controller/product.controler.js';
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -29,6 +29,13 @@ router.get("/seller", authenticationSeller, getSellerProducts);
  */
 router.get("/:id", authenticationUser, getProductById);
 
+/**
+ * POST /api/product/create
+ * description: Create a new product (private)
+ */
 router.post("/create", authenticationSeller, upload.array("images", 5), createProduct);
+/** post variant */
+
+router.post("/:productId/variant", authenticationSeller, upload.array("images", 5), createProductVariant);
 
 export default router;

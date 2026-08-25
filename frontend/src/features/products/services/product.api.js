@@ -24,3 +24,11 @@ export async function getProductById(id) {
     const response = await productApiInstance.get(`/${id}`);
     return response.data;
 }
+export const createProductVariant = async (productId, formData) => {
+  const response = await api.post(
+    `/product/${productId}/variant`,
+    formData
+  );
+
+  return response.data;
+};
