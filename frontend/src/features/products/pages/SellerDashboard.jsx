@@ -1,0 +1,214 @@
+
+import React, { useEffect, useState } from "react";
+import { useProduct } from "../hooks/useProduct.js";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
+const SellerDashboard = () => {
+  const { handleGetSellerProducts } = useProduct();
+
+  const sellerProducts = useSelector(
+    (state) => state.product.sellerProducts
+  );
+
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        await handleGetSellerProducts();
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const displayProducts = sellerProducts || [];
+
+  return (
+    <div className="min-h-screen bg-[#F7F4EE] text-[#29231D] font-sans">
+
+      {/* Main Content */}
+      <main className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-12 sm:py-16">
+
+        {/* Page Heading */}
+        <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.35em] text-[#987447] mb-3">
+              House of Snitch
+            </p>
+
+            <h1 className="font-serif text-4xl sm:text-5xl tracking-tight text-[#29231D]">
+              Your Collection
+            </h1>
+
+            <p className="text-sm text-[#81766A] mt-3">
+              Manage and view your listed products.
+            </p>
+          </div>
+
+          <button
+            onClick={() => navigate("/seller/create-product")}
+            className="inline-flex items-center justify-center gap-3 bg-[#30271F] text-[#F7F4EE] px-7 py-3.5 text-[11px] uppercase tracking-[0.18em] hover:bg-[#987447] transition-colors duration-300 rounded-md"
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              add
+            </span>
+            Create Product
+          </button>
+
+        </section>
+
+        {/* Divider */}
+        <div className="h-px w-full bg-[#DED6CA] mb-10" />
+
+        {/* Collection Heading */}
+        <div className="flex items-center justify-between mb-7">
+          <h2 className="font-serif text-xl text-[#29231D]">
+            All Products
+          </h2>
+
+          <span className="text-[11px] tracking-wider text-[#81766A]">
+            {displayProducts.length} PRODUCTS
+          </span>
+        </div>
+
+        {/* Loading */}
+        {isLoading ? (
+
+          <div className="flex justify-center items-center h-72">
+            <div className="w-8 h-8 border-2 border-[#D8CBB9] border-t-[#987447] rounded-full animate-spin" />
+          </div>
+
+        ) : displayProducts.length > 0 ? (
+
+          /* Product Grid */
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
+
+            {displayProducts.map((product, index) => {
+
+              const productId = product._id || product.id;
+
+              const imageUrl =
+                typeof product.images?.[0] === "string"
+                  ? product.images[0]
+                  : product.images?.[0]?.url;
+
+              return (
+                <article
+                  key={productId || index}
+                  onClick={() =>
+                    navigate(`/seller/product/${productId}`)
+                  }
+                  className="group cursor-pointer"
+                >
+
+                  {/* Product Image */}
+                  <div className="relative aspect-[3/4] w-full bg-[#EAE4DA] overflow-hidden rounded-md">
+
+                    {imageUrl ? (
+                      <img
+                        src={imageUrl}
+                        alt={product.title || "Product"}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#A99D8D]">
+                        <span className="material-symbols-outlined text-5xl">
+                          image
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Subtle Image Overlay */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/[0.04] transition-colors duration-500" />
+
+                  </div>
+
+                  {/* Product Information */}
+                  <div className="pt-4">
+
+                    <div className="flex justify-between items-start gap-3">
+
+                      <h3 className="font-serif text-lg text-[#30271F] leading-snug group-hover:text-[#987447] transition-colors">
+                        {product.title || "Untitled Product"}
+                      </h3>
+
+                      <span className="text-sm font-medium text-[#6F5132] whitespace-nowrap">
+                        {product.price?.currency === "INR"
+                          ? "₹"
+                          : product.price?.currency || "₹"}
+                        {product.price?.amount ?? "0"}
+                      </span>
+
+                    </div>
+
+                    <p className="text-xs text-[#81766A] mt-2 line-clamp-2 leading-relaxed">
+                      {product.description || "No description available."}
+                    </p>
+
+                    <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#E2DACE]">
+
+                      <span className="text-[10px] uppercase tracking-[0.14em] text-[#81766A]">
+                        {product.status || "Published"}
+                      </span>
+
+                      <span className="text-[10px] uppercase tracking-[0.14em] text-[#987447] flex items-center gap-1.5">
+                        View Details
+                        <span className="material-symbols-outlined text-[14px]">
+                          arrow_forward
+                        </span>
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                </article>
+              );
+            })}
+
+          </div>
+
+        ) : (
+
+          /* Empty State */
+          <div className="flex flex-col items-center justify-center py-28 text-center">
+
+            <div className="w-16 h-16 rounded-full border border-[#DED6CA] flex items-center justify-center mb-6">
+              <span className="material-symbols-outlined text-3xl text-[#987447]">
+                inventory_2
+              </span>
+            </div>
+
+            <h3 className="font-serif text-2xl text-[#30271F]">
+              Your collection awaits
+            </h3>
+
+            <p className="text-sm text-[#81766A] mt-3 mb-7">
+              You haven't added any products yet.
+            </p>
+
+            <button
+              onClick={() => navigate("/seller/create-product")}
+              className="bg-[#30271F] text-[#F7F4EE] px-7 py-3.5 text-[11px] uppercase tracking-[0.18em] hover:bg-[#987447] transition-colors duration-300 rounded-md"
+            >
+              Create Your First Product
+            </button>
+
+          </div>
+
+        )}
+
+      </main>
+    </div>
+  );
+};
+
+export default SellerDashboard;

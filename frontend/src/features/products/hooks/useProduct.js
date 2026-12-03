@@ -1,33 +1,55 @@
-import { createProduct, getAllProducts, getSellerProducts, getProductById,createProductVariant } from "../services/product.api";
+
+import { useCallback } from "react";
+import {
+  createProduct,
+  getAllProducts,
+  getSellerProducts,
+  getProductById,
+  createProductVariant,
+} from "../services/product.api";
+
 import { useDispatch } from "react-redux";
-import { setProducts, setSellerProducts } from "../state/product.slice";
+import {
+  setProducts,
+  setSellerProducts,
+} from "../state/product.slice";
 
 export const useProduct = () => {
-    const dispatch = useDispatch();
+  const dispatch = useDispatch();
 
-    async function handleCreateProduct(formData) {
-        const data = await createProduct(formData);
-        return data.product;
-    }
+  const handleCreateProduct = useCallback(async (formData) => {
+    const data = await createProduct(formData);
+    return data.product;
+  }, []);
 
-    async function handleGetSellerProducts() {
-        const data = await getSellerProducts();
-        dispatch(setSellerProducts(data.products));
-    }
+  const handleGetSellerProducts = useCallback(async () => {
+    const data = await getSellerProducts();
+    dispatch(setSellerProducts(data.products));
+  }, [dispatch]);
 
-    async function handleGetAllProducts() {
-        const data = await getAllProducts();
-        dispatch(setProducts(data.products));
-    }
+  const handleGetAllProducts = useCallback(async () => {
+    const data = await getAllProducts();
+    dispatch(setProducts(data.products));
+  }, [dispatch]);
 
-    async function handleGetProductById(id) {
-        const data = await getProductById(id);
-        return data.product;
-    }
-    async function handleCreateProductVariant(productId, formData) {
-  const data = await createProductVariant(productId, formData);
-  return data.product;
-   }
+  const handleGetProductById = useCallback(async (id) => {
+    const data = await getProductById(id);
+    return data.product;
+  }, []);
 
-    return { handleCreateProduct, handleGetSellerProducts, handleGetAllProducts, handleGetProductById, handleCreateProductVariant };
+  const handleCreateProductVariant = useCallback(
+    async (productId, formData) => {
+      const data = await createProductVariant(productId, formData);
+      return data.product;
+    },
+    []
+  );
+
+  return {
+    handleCreateProduct,
+    handleGetSellerProducts,
+    handleGetAllProducts,
+    handleGetProductById,
+    handleCreateProductVariant,
+  };
 };

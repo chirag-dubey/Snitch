@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useProduct } from '../products/hooks/useProduct';
+import { useProduct } from "../hooks/useProduct.js";
 
 const SellerProductDetail = () => {
   const { productId } = useParams();
@@ -48,12 +48,12 @@ useEffect(() => {
         {/* Hero Section */}
         {/* Hero Section */}
 <section className="flex flex-col gap-4">
-  <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-zinc-900">
+  <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-zinc-950 p-2">
     {product?.images?.[0]?.url ? (
       <img
         src={product.images[0].url}
         alt={product.title}
-        className="object-cover w-full h-full"
+        className="object-contain w-full h-full"
       />
     ) : (
       <div className="w-full h-full flex items-center justify-center">
@@ -74,10 +74,9 @@ useEffect(() => {
         ₹{product?.price?.amount || '0'}
       </span>
     </div>
-
-    <p className="text-sm text-zinc-400">
-      {product?.description || ''}
-    </p>
+<p className="text-base sm:text-lg leading-7 text-zinc-200 bg-zinc-900/70 border-l-2 border-[#D4AF37] rounded-r-lg px-4 py-4">
+  {product?.description || 'No description available.'}
+</p>
   </div>
 </section>
         {/* Variant Management Section */}
@@ -94,55 +93,84 @@ useEffect(() => {
   Add Variant
 </button>
           </div>
-          <div className="flex flex-col gap-stack-gap-sm mt-2">
+    
+<div className="flex flex-col gap-3 mt-3">
+
   {product?.variant?.length > 0 ? (
-    product.variant.map((variant, index) => (
-      <div
-        key={index}
-        className="flex items-center justify-between p-4 bg-surface-container-low rounded-lg border border-outline-variant hover:border-primary transition-colors"
-      >
-        <div className="flex flex-col gap-1">
-          <span className="font-headline-md text-on-surface text-base">
-            {Object.entries(variant.attributes || {})
-              .map(([key, value]) => `${key}: ${value}`)
-              .join(', ')}
-          </span>
 
-          <span className="font-body-sm text-on-surface-variant">
-            ₹{variant.price?.amount || '0'}
-          </span>
-        </div>
+    product.variant.map((variant, index) => {
 
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 bg-surface-container rounded-full px-3 py-1 border border-outline-variant">
-            <span className="text-xs text-on-surface-variant">
+      const attributes = Object.fromEntries(
+        Object.entries(variant.attributes || {})
+      );
+
+      return (
+        <div
+          key={variant._id || index}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-zinc-900 rounded-xl border border-zinc-700 hover:border-[#D4AF37] transition-colors"
+        >
+
+          {/* Variant image and details */}
+          <div className="flex items-center gap-4">
+
+            {variant.images?.[0]?.url ? (
+              <img
+                src={variant.images[0].url}
+                alt={`${attributes.color || "Variant"} image`}
+                className="w-16 h-20 object-cover rounded-lg"
+              />
+            ) : (
+              <div className="w-16 h-20 bg-zinc-800 rounded-lg flex items-center justify-center">
+                <span className="material-symbols-outlined text-zinc-500">
+                  image
+                </span>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2">
+
+              <p className="text-zinc-100 font-medium capitalize">
+                {Object.entries(attributes)
+                  .map(([key, value]) => `${key}: ${value}`)
+                  .join(", ") || "Variant details unavailable"}
+              </p>
+
+              <p className="text-[#D4AF37] font-medium">
+                ₹{variant.price?.amount ?? 0}
+              </p>
+
+              <p className="text-xs text-zinc-400">
+                {variant.images?.length || 0} images uploaded
+              </p>
+
+            </div>
+          </div>
+
+          {/* Stock */}
+          <div className="flex items-center gap-2 bg-zinc-800 rounded-full px-4 py-2 w-fit">
+            <span className="text-xs text-zinc-400">
               Stock:
             </span>
 
-            <input
-              className="bg-transparent border-none text-on-surface w-12 text-center focus:ring-0 p-0"
-              type="number"
-              defaultValue={variant.stock}
-            />
+            <span className="text-sm text-white">
+              {variant.stock ?? 0}
+            </span>
           </div>
 
-          <button
-            aria-label="Edit Variant"
-            className="text-on-surface-variant hover:text-primary transition-colors p-2"
-          >
-            <span className="material-symbols-outlined text-[20px]">
-              edit
-            </span>
-          </button>
         </div>
-      </div>
-    ))
+      );
+    })
+
   ) : (
+
     <p className="text-sm text-zinc-500 text-center py-6">
       No variants added yet.
     </p>
+
   )}
+
 </div>
+
 </section>
 </main>
       {/* BottomNavBar */}

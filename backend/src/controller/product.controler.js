@@ -77,20 +77,39 @@ export const getAllProducts = async (req, res) => {
 export const getProductById = async (req, res) => {
   try {
     const { id } = req.params;
-    const product = await productModel.findById(id).populate('seller', 'name email');
+
+    const product = await productModel
+      .findById(id)
+      .populate("seller", "name email");
+
     if (!product) {
-      return res.status(404).json({ message: "Product not found", success: false });
+      return res.status(404).json({
+        message: "Product not found",
+        success: false,
+      });
     }
-    res.status(200).json({
-      message: "Product fetched successfully",
-      product,
-      success: true
+
+    // Convert Mongoose Maps into normal JavaScript objects
+    const productData = product.toObject({
+      flattenMaps: true,
     });
+
+    return res.status(200).json({
+      message: "Product fetched successfully",
+      product: productData,
+      success: true,
+    });
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal server error" });
+    console.error("Get product error:", error);
+
+    return res.status(500).json({
+      message: "Internal server error",
+      success: false,
+    });
   }
-}
+};
+
 export const createProductVariant = async (req, res) => {
   try {
     const { productId } = req.params;

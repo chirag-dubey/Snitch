@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import cors from "cors"
 import passport from 'passport';
+import cartRouter from './routes/cart.routes.js';
 import cookieParser from "cookie-parser";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
@@ -44,6 +45,7 @@ app.get('/', (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 export const startServer = async () => {
+  
   await connectDB();
 
   app.listen(PORT, () => {
@@ -53,4 +55,5 @@ export const startServer = async () => {
 
 app.use("/api",authRoutes)
 app.use("/api/product", productRoutes)
+app.use("/api/cart", cartRouter)
 export default app;

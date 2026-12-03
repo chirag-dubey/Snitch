@@ -23,9 +23,7 @@ export async function register({
   return response.data;
 }
 export async function login({ email, password }) {
-  /**
-   * http://localhost:5000/api/login
-   */
+ 
     const response = await authApiInstance.post("/login", {
     email,
     password,

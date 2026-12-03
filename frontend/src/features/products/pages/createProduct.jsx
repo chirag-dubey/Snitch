@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useProduct } from "../products/hooks/useProduct";
+import { useProduct } from "../hooks/useProduct";
 
 const CreateProduct = () => {
   const navigate = useNavigate();
