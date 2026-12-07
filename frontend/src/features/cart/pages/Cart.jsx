@@ -1,30 +1,29 @@
 
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import React from "react";
+import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import {
+  updateQuantity,
+  removeItem,
+} from "../state/cart.slice";
 
 const Cart = () => {
   const cartItems = useSelector((state) => state.cart.items);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const [bagItems, setBagItems] = useState([]);
-
-  useEffect(() => {
-    setBagItems(Array.isArray(cartItems) ? cartItems : []);
-  }, [cartItems]);
+  const bagItems = Array.isArray(cartItems) ? cartItems : [];
 
   // Get product information
   const getProduct = (item) => item.product || item;
 
   // Get product price
   const getPrice = (item) => {
-    const product = getProduct(item);
-
     const price =
-      product.price?.amount ??
       item.price?.amount ??
-      product.price ??
+      item.product?.price?.amount ??
       item.price ??
+      item.product?.price ??
       0;
 
     const parsedPrice = Number(price);
@@ -57,29 +56,18 @@ const Cart = () => {
     }).format(price);
 
   // Increase / decrease quantity
-  const updateQuantity = (index, change) => {
-    setBagItems((previous) =>
-      previous.map((item, i) => {
-        if (i !== index) return item;
-
-        const newQuantity = Math.max(
-          1,
-          getQuantity(item) + change
-        );
-
-        return {
-          ...item,
-          quantity: newQuantity,
-        };
+  const handleQuantityChange = (item, change) => {
+    dispatch(
+      updateQuantity({
+        cartItemId: item.cartItemId,
+        change,
       })
     );
   };
 
-  // Remove product
-  const removeItem = (index) => {
-    setBagItems((previous) =>
-      previous.filter((_, i) => i !== index)
-    );
+  // Remove product from cart
+  const handleRemoveItem = (item) => {
+    dispatch(removeItem(item.cartItemId));
   };
 
   // Calculate subtotal
@@ -183,10 +171,17 @@ const Cart = () => {
                   const quantity = getQuantity(item);
                   const price = getPrice(item);
 
+                  const stock = Number(
+                    item.stock ?? product.stock
+                  );
+
+                  const hasStockLimit = Number.isFinite(stock);
+
                   return (
 
                     <div
                       key={
+                        item.cartItemId ||
                         item._id ||
                         item.id ||
                         product._id ||
@@ -257,8 +252,8 @@ const Cart = () => {
                           {/* STOCK */}
                           <p className="text-[10px] text-green-600 uppercase tracking-widest mt-6">
 
-                            {product.stock != null
-                              ? `${product.stock} IN STOCK`
+                            {hasStockLimit
+                              ? `${stock} IN STOCK`
                               : "AVAILABLE"}
 
                           </p>
@@ -270,9 +265,10 @@ const Cart = () => {
 
                           <div className="flex items-center border border-zinc-700">
 
+                            {/* DECREASE */}
                             <button
                               onClick={() =>
-                                updateQuantity(index, -1)
+                                handleQuantityChange(item, -1)
                               }
                               disabled={quantity <= 1}
                               className="px-4 py-2 text-zinc-400 hover:text-[#D4AF37] disabled:opacity-30"
@@ -284,19 +280,25 @@ const Cart = () => {
                               {quantity}
                             </span>
 
+                            {/* INCREASE */}
                             <button
                               onClick={() =>
-                                updateQuantity(index, 1)
+                                handleQuantityChange(item, 1)
                               }
-                              className="px-4 py-2 text-zinc-400 hover:text-[#D4AF37]"
+                              disabled={
+                                hasStockLimit &&
+                                quantity >= stock
+                              }
+                              className="px-4 py-2 text-zinc-400 hover:text-[#D4AF37] disabled:opacity-30"
                             >
                               +
                             </button>
 
                           </div>
 
+                          {/* REMOVE */}
                           <button
-                            onClick={() => removeItem(index)}
+                            onClick={() => handleRemoveItem(item)}
                             className="text-[9px] uppercase tracking-[0.2em] text-zinc-500 hover:text-red-400 transition"
                           >
                             Remove

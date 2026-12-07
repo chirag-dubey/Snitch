@@ -1,6 +1,6 @@
 import { addItem,getCart } from "../service/cart.api";
 import { useDispatch } from "react-redux";
-import {  addItem as addItemToCart,setItems} from "../state/cart.slice.js";
+import {  addItems,setItems} from "../state/cart.slice";
 
 export const useCart = () => {  
     const dispatch=useDispatch(); 
@@ -8,16 +8,20 @@ export const useCart = () => {
     async function handleAddItem({productId,varientId}){
         try {
             const response=await addItem({productId,varientId});
-            dispatch(addItemToCart(response));
+            dispatch(addItems(response));
         } catch (error) {
             console.log(error);
         }
     }
 
-    async function handleGetCart(){
-        const data=await getCart();
-        dispatch(setItems(data.cart.item));
+    async function handleGetCart() {
+    try {
+        const response = await getCart();
+        dispatch(setItems(response.data.items));
+    } catch (error) {
+        console.log(error);
     }
+}
 
     return {handleAddItem, handleGetCart}
 }

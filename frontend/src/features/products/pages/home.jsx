@@ -15,7 +15,6 @@ const normalizeProduct = (product, index) => ({
 
 const Home = () => {
   const navigate = useNavigate();
-
   const user = useSelector((state) => state.auth.user);
 
   const products =
@@ -54,6 +53,7 @@ const Home = () => {
   const displayProducts = products.map(normalizeProduct);
   const visibleProducts = displayProducts.slice(0, visibleCount);
 
+  // Keep the existing first-product hero image.
   const heroImage = displayProducts[0]?.image;
 
   const openProduct = (productId) => {
@@ -65,21 +65,26 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#30271F]">
-
+    <div
+      className="min-h-screen"
+      style={{
+        backgroundColor: "#FFFFFF",
+        color: "#30271F",
+      }}
+    >
       {/* HERO SECTION */}
       <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-6">
-
-        <div className="grid grid-cols-1 md:grid-cols-2 h-auto md:h-[320px] lg:h-[360px] bg-[#F0E9E0] rounded-sm overflow-hidden">
-
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 h-auto md:h-[320px] lg:h-[360px] rounded-sm overflow-hidden"
+          style={{ backgroundColor: "#FAF7F2" }}
+        >
           {/* HERO CONTENT */}
           <div className="flex flex-col justify-center items-start px-8 md:px-12 lg:px-16 py-10 md:py-6">
-
             <p className="text-[10px] tracking-[0.25em] text-[#987447] mb-5">
               THE PREMIUM EDIT
             </p>
 
-            <h1 className="font-serif italic text-4xl md:text-5xl lg:text-[54px] leading-[1.1] mb-5">
+            <h1 className="font-serif italic text-4xl md:text-5xl lg:text-[54px] leading-[1.1] mb-5 text-[#30271F]">
               Elegance in
               <br />
               every detail.
@@ -96,16 +101,21 @@ const Home = () => {
                   behavior: "smooth",
                 })
               }
-              className="bg-[#30271F] text-white px-7 py-3 text-sm hover:bg-[#514538] transition"
+              className="px-7 py-3 text-sm transition"
+              style={{
+                backgroundColor: "#30271F",
+                color: "#FFFFFF",
+              }}
             >
               Shop Collection →
             </button>
-
           </div>
 
-          {/* HERO IMAGE */}
-          <div className="h-[260px] md:h-full bg-[#E5D9CA] overflow-hidden">
-
+          {/* EXISTING HERO IMAGE - NOT REPLACED */}
+          <div
+            className="h-[260px] md:h-full overflow-hidden"
+            style={{ backgroundColor: "#EAE2D8" }}
+          >
             {heroImage ? (
               <img
                 src={heroImage}
@@ -119,7 +129,6 @@ const Home = () => {
                 </span>
               </div>
             )}
-
           </div>
         </div>
       </section>
@@ -128,17 +137,15 @@ const Home = () => {
       <section
         id="catalogue"
         className="max-w-[1440px] mx-auto px-6 md:px-12 pt-8 pb-20"
+        style={{ backgroundColor: "#FFFFFF" }}
       >
-
-        {/* SECTION HEADING */}
+        {/* HEADING */}
         <div className="flex items-center gap-8 mb-8">
-
-          <h2 className="font-serif text-3xl whitespace-nowrap">
+          <h2 className="font-serif text-3xl whitespace-nowrap text-[#30271F]">
             The Catalogue
           </h2>
 
           <div className="h-px bg-[#D9CFC2] flex-1" />
-
         </div>
 
         {/* LOADING */}
@@ -158,20 +165,18 @@ const Home = () => {
         {/* PRODUCTS */}
         {!isLoading && displayProducts.length > 0 && (
           <>
-
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-10">
-
               {visibleProducts.map((product) => (
-
                 <article
                   key={product.id}
                   onClick={() => openProduct(product.id)}
                   className="group cursor-pointer"
                 >
-
-                  {/* PRODUCT IMAGE */}
-                  <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-[#EAE2D8]">
-
+                  {/* EXISTING PRODUCT IMAGE */}
+                  <div
+                    className="relative aspect-[3/4] overflow-hidden rounded-md"
+                    style={{ backgroundColor: "#EAE2D8" }}
+                  >
                     {product.image ? (
                       <img
                         src={product.image}
@@ -186,12 +191,10 @@ const Home = () => {
                         </span>
                       </div>
                     )}
-
                   </div>
 
                   {/* PRODUCT DETAILS */}
                   <div className="pt-3">
-
                     <h3 className="text-sm font-medium text-[#30271F] group-hover:text-[#987447] transition-colors">
                       {product.title}
                     </h3>
@@ -204,20 +207,14 @@ const Home = () => {
                       {product.currency === "INR" ? "₹" : product.currency}
                       {product.price}
                     </p>
-
                   </div>
-
                 </article>
-
               ))}
-
             </div>
 
             {/* SHOW MORE */}
             {visibleCount < displayProducts.length && (
-
               <div className="flex justify-center mt-14">
-
                 <button
                   onClick={() =>
                     setVisibleCount((previous) => previous + 10)
@@ -226,14 +223,10 @@ const Home = () => {
                 >
                   Show More
                 </button>
-
               </div>
-
             )}
-
           </>
         )}
-
       </section>
     </div>
   );
